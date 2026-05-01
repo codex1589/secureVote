@@ -1,0 +1,13 @@
+{
+  "name": "voter-blockchain",
+  "version": "1.0.0",
+  "description": "SecureVote Smart Contracts",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.4"
+  }
+}

@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  ADMIN
+}
+
+enum ElectionStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+}
+
+model User {
+  id               String   @id @default(uuid())
+  name             String
+  phone            String?  @unique
+  voterId          String?  @unique
+  address          String?
+  dob              String?
+  faceData         String?  // Store base64 or a biometric hash simulator
+  irisData         String?  // Store simulated iris map data
+  walletAddress    String?  // Ethereum public address
+  walletPrivateKey String?  // Internal Custodial Private Key (Development Only)
+  role             Role     @default(CITIZEN)
+  password         String?  // For Admins
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  votes            Vote[]
+}
+
+model Election {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  status      ElectionStatus @default(UPCOMING)
+  positions   Position[]
+  votes       Vote[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Position {
+  id          String      @id @default(uuid())
+  title       String      // e.g., "President", "Vice President"
+  electionId  String
+  election    Election    @relation(fields: [electionId], references: [id])
+  candidates  Candidate[]
+  votes       Vote[]
+  createdAt   DateTime    @default(now())
+}
+
+model Candidate {
+  id          String   @id @default(uuid())
+  name        String
+  party       String
+  symbol      String?
+  photo       String?
+  description String?
+  electionId  String?  // Keep optional for backward compatibility or remove
+  positionId  String
+  position    Position @relation(fields: [positionId], references: [id])
+  votes       Vote[]
+  createdAt   DateTime @default(now())
+}
+
+model Vote {
+  id              String    @id @default(uuid())
+  userId          String
+  electionId      String
+  positionId      String    // The specific post being voted for
+  candidateId     String
+  transactionHash String?   // Real Ethereum Blockchain TX Hash
+  user            User      @relation(fields: [userId], references: [id])
+  election        Election  @relation(fields: [electionId], references: [id])
+  position        Position  @relation(fields: [positionId], references: [id])
+  candidate       Candidate @relation(fields: [candidateId], references: [id])
+  createdAt       DateTime  @default(now())
+
+  @@unique([userId, positionId]) // Ensure one vote per user per position (not just once per election)
+}
